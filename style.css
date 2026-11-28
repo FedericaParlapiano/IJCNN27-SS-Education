@@ -105,6 +105,11 @@ h2 { max-width: 600px; margin: 0 0 25px; font-size: clamp(2.4rem, 4.5vw, 4.4rem)
 .organizer-card h3 { margin-bottom: 5px; font-size: 1.08rem; }
 .flag { display: inline-block; width: 22px; height: auto; aspect-ratio: 3 / 2; margin-left: 3px; vertical-align: -1px; object-fit: cover; border-radius: 2px; box-shadow: 0 0 0 1px rgba(27,36,54,.15); }
 .first-name, .surname { display: block; }
+.organizer-card .organizer-link { display: block; color: inherit; font-size: inherit; font-weight: inherit; text-decoration: none; }
+.organizer-card .organizer-link[href=""] { pointer-events: none; cursor: default; }
+.organizer-link h3 { transition: color .2s ease; }
+.organizer-link[href]:not([href=""]):hover h3, .organizer-link[href]:not([href=""]):focus-visible h3 { color: var(--red); }
+.organizer-link:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
 .affiliation { margin: auto 0 0; padding-top: 16px; color: var(--muted); font-size: .8rem; line-height: 1.45; }
 .organizer-card a { color: var(--red); font-size: .73rem; font-weight: 700; word-break: break-word; }
 .role, .pending-label { margin: 6px 0 0; color: var(--red); font: 500 .62rem Georgia, 'Times New Roman', serif; text-transform: uppercase; }
