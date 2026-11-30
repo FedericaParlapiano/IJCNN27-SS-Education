@@ -110,10 +110,10 @@
           </div>
         </div>
         <!-- Personal websites: put the URL in href="" of each .organizer-link (e.g. href="https://example.com"). While href is empty, name and photo are not clickable.
-             Photos: add <img src="images/organizers/surname.jpg" alt="Name"> inside each .avatar, after the initials (square crop, ~400x400). Photos are shown only when EVERY organizer has one that loads; otherwise small initials are shown. -->
+             Photos: add <img src="images/organizers/surname.jpg" alt="Name"> inside each .avatar, after the initials (square crop, ~400x400). Photos are shown only when AT LEAST 2 organizers have one that loads (see MIN_PHOTOS in the script); the others keep their initials. Otherwise small initials are shown for everyone. -->
         <div class="organizer-grid">
           <article class="organizer-card featured"><a class="organizer-link" href="https://federicaparlapiano.github.io/presentation/" target="_blank" rel="noopener"><div class="avatar"><span>FP</span><img src="images/organizers/parlapiano.jpg" alt="Federica Parlapiano"></div><h3><span class="first-name">Federica</span> <span class="surname">Parlapiano&nbsp;<img class="flag" src="images/flags/it.svg" alt="Italy" title="Italy"></span></h3></a><a href="mailto:f.parlapiano@pm.univpm.it">f.parlapiano@pm.univpm.it</a><p class="role">Primary contact</p><p class="affiliation">Marche Polytechnic University, Italy</p></article>
-          <article class="organizer-card"><a class="organizer-link" href="https://allegracuzzocrea.github.io/" target="_blank" rel="noopener"><div class="avatar"><span>AC</span></div><h3><span class="first-name">Allegra</span> <span class="surname">Cuzzocrea&nbsp;<img class="flag" src="images/flags/it.svg" alt="Italy" title="Italy"></span></h3></a><p class="affiliation">University of Naples Federico II, Italy</p></article>
+          <article class="organizer-card"><a class="organizer-link" href="https://allegracuzzocrea.github.io/" target="_blank" rel="noopener"><div class="avatar"><span>AC</span><img src="images/organizers/cuzzocrea.jpg" alt="Federica Parlapiano"></div><h3><span class="first-name">Allegra</span> <span class="surname">Cuzzocrea&nbsp;<img class="flag" src="images/flags/it.svg" alt="Italy" title="Italy"></span></h3></a><p class="affiliation">University of Naples Federico II, Italy</p></article>
           <article class="organizer-card"><a class="organizer-link" href="https://www.ieeta.pt/pessoas/petia-georgieva/" target="_blank" rel="noopener"><div class="avatar"><span>PG</span></div><h3><span class="first-name">Petia</span> <span class="surname">Georgieva&nbsp;<img class="flag" src="images/flags/pt.svg" alt="Portugal" title="Portugal"></span></h3></a><p class="affiliation">University of Aveiro, Portugal</p></article>
           <article class="organizer-card"><a class="organizer-link" href="https://emilialenzi.github.io/" target="_blank" rel="noopener"><div class="avatar"><span>EL</span></div><h3><span class="first-name">Emilia</span> <span class="surname">Lenzi&nbsp;<img class="flag" src="images/flags/at.svg" alt="Austria" title="Austria"></span></h3></a><p class="affiliation">TU Wien, Austria</p></article>
           <article class="organizer-card"><a class="organizer-link" href="https://www.ltu.se/en/staff/m/marcus-liwicki" target="_blank" rel="noopener"><div class="avatar"><span>ML</span></div><h3><span class="first-name">Marcus</span> <span class="surname">Liwicki&nbsp;<img class="flag" src="images/flags/se.svg" alt="Sweden" title="Sweden"></span></h3></a><p class="affiliation">Luleå University of Technology, Sweden</p></article>
@@ -148,19 +148,20 @@
     // Organizer links without a URL are not clickable (and not reachable with Tab).
     document.querySelectorAll('.organizer-link[href=""]').forEach((link) => link.removeAttribute('href'));
 
-    // Show organizer photos only if every organizer has one that loads correctly.
+    // Show organizer photos only if at least MIN_PHOTOS organizers have one that loads correctly.
+    // Organizers without a (working) photo keep their initials, shown at the same size.
+    const MIN_PHOTOS = 2;
     const organizerGrid = document.querySelector('.organizer-grid');
     if (organizerGrid) {
-      const photos = [...organizerGrid.querySelectorAll('.avatar')].map((avatar) => avatar.querySelector('img'));
-      if (photos.length && photos.every(Boolean)) {
-        Promise.all(photos.map((img) => img.complete
-          ? Promise.resolve(img.naturalWidth > 0)
-          : new Promise((resolve) => {
-              img.addEventListener('load', () => resolve(true), { once: true });
-              img.addEventListener('error', () => resolve(false), { once: true });
-            })
-        )).then((loaded) => organizerGrid.classList.toggle('has-photos', loaded.every(Boolean)));
-      }
+      const photos = [...organizerGrid.querySelectorAll('.avatar img')];
+      Promise.all(photos.map((img) => (img.complete
+        ? Promise.resolve(img.naturalWidth > 0)
+        : new Promise((resolve) => {
+            img.addEventListener('load', () => resolve(true), { once: true });
+            img.addEventListener('error', () => resolve(false), { once: true });
+          })
+      ).then((ok) => { if (!ok) img.remove(); return ok; })))
+        .then((loaded) => organizerGrid.classList.toggle('has-photos', loaded.filter(Boolean).length >= MIN_PHOTOS));
     }
   </script>
 </body>
